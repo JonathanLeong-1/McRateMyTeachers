@@ -1,5 +1,10 @@
 node_modules/
+/dist/
+/.firebase/
 .DS_Store
 .env
 .env.*
 !.env.example
+/firestore-debug.log
+/firebase-debug.log
+/ui-debug.log

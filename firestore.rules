@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function googleAccount() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function isModeratorEmail() {
+      let memberPath = /databases/$(database)/documents/pilotMembers/$(email());
+      return email() == 'jonleong526@gmail.com'
+        || (exists(memberPath) && get(memberPath).data.enabled == true && get(memberPath).data.role == 'moderator');
+    }
+    function allowed() {
+      return googleAccount()
+        && email().split('@').size() == 2
+        && (email().split('@')[1] == 'fcpsschools.net' || isModeratorEmail());
+    }
+    function moderator() {
+      return googleAccount() && isModeratorEmail();
+    }
+
+    match /teachers/{id} { allow read: if allowed(); }
+    match /courses/{id} { allow read: if allowed(); }
+    match /assignments/{id} { allow read: if allowed(); }
+    match /publishedReviews/{id} { allow read: if allowed(); }
+    match /reviewAuthors/{id} { allow get: if allowed(); }
+    match /privateReviews/{uid}/entries/{teacherId} {
+      allow read: if allowed() && request.auth.uid == uid;
+    }
+    match /reports/{id} { allow read: if moderator(); }
+    match /catalogueRequests/{id} { allow read: if moderator(); }
+  }
+}
