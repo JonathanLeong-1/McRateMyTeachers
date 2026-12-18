@@ -11,6 +11,8 @@ if (!['demo', 'pilot'].includes(settings.mode)) throw new Error('Set mode to "de
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await Promise.all(['styles.css', 'app.js', 'model.js', 'course-catalogue.js'].map(file => copyFile(new URL(file, project), new URL(file, output))));
+const verificationFile = 'google0fa7cb9e7345bd32.html';
+await copyFile(new URL(`public/${verificationFile}`, project), new URL(verificationFile, output));
 const html = await readFile(new URL('index.html', project), 'utf8');
 await writeFile(new URL('index.html', output), html.replace('<html lang="en">', `<html lang="en" data-mode="${mode}">`));
 if (mode !== 'demo') {
